@@ -1,133 +1,147 @@
-# Etapa 3 (Crawling/Extração – Node.js + Arquitetura)
+# Etapa 3 - Crawling e Unificacao de PDFs
 
-## Desafio
+Projeto em Node.js com TypeScript que acessa uma pagina alvo, extrai links de arquivos, baixa os arquivos encontrados, unifica os PDFs em um unico arquivo e disponibiliza esse resultado por HTTP.
 
-Desenvolver uma solução em **Node.js** que:
+## Requisitos
 
-1. **Extraia informações** da página alvo.
-2. **Baixe** todos os arquivos encontrados.
-3. **Unifique** esses arquivos em um único artefato.
-4. Disponibilize um **endpoint HTTP** que permita o **download** desse arquivo unificado.
+- Node.js 18 ou superior
+- npm
 
-O objetivo aqui não é só “fazer funcionar”, mas também demonstrar **organização de código e arquitetura mínima** (separação de responsabilidades, módulos claros).
+## Instalacao
 
-**Tempo sugerido:** ~30 min
-**Stack:** Node.js (TypeScript) + bibliotecas de scraping/download à sua escolha.
+Na raiz do projeto, instale as dependencias:
 
----
+```bash
+npm install
+```
 
-## Página alvo
+## Rodando em desenvolvimento
 
-* **URL:** `http://omnissolucoes.com/teste3/`
+No Git Bash, CMD ou terminal equivalente:
 
----
+```bash
+npm run dev
+```
 
-## Informações a extrair
+O servidor sera iniciado em:
 
-Da página alvo, sua solução deve conseguir identificar:
+```text
+http://localhost:3000
+```
 
-* **Nome dos arquivos** listados.
-* **URLs completas** desses arquivos.
-* **Códigos** dos arquivos (quando presentes na listagem).
+No PowerShell do Windows, se aparecer erro de politica de execucao para `npm.ps1`, rode:
 
----
+```powershell
+npm.cmd run dev
+```
 
-## Funcionalidades obrigatórias
+## Endpoints
 
-1. **Extração**
+### Verificar API
 
-   * Coletar nomes, URLs e códigos a partir da página alvo.
-   * Isolar a lógica de parsing em um módulo/serviço de extração.
+```http
+GET /
+```
 
-2. **Download**
+Resposta esperada:
 
-   * Baixar todos os arquivos identificados para uma pasta local.
-   * Isolar a responsabilidade de download em um módulo próprio.
+```json
+{
+  "message": "API de crawling funcionando",
+  "endpoints": ["/download"]
+}
+```
 
-3. **Unificação**
+### Gerar e baixar PDF unificado
 
-   * Gerar um único arquivo com todos os arquivos baixados.
-   * Isolar a lógica de unificação em um módulo próprio.
+```http
+GET /download
+```
 
-4. **Link de Download**
+Esse endpoint executa o fluxo completo:
 
-   * Expor um endpoint HTTP que retorne o arquivo unificado para o usuário.
-   * Você pode escolher o framework HTTP que preferir.
+1. Acessa a pagina alvo configurada.
+2. Extrai os links dos arquivos encontrados.
+3. Baixa os arquivos para a pasta `downloads`.
+4. Junta os PDFs em um unico arquivo.
+5. Retorna o arquivo `arquivos-unificados.pdf` para download.
 
----
+Exemplo no navegador:
 
-## Requisitos de arquitetura (foco adicional)
+```text
+http://localhost:3000/download
+```
 
-Não precisa ser um “mega projeto”, mas queremos ver **preocupação real com arquitetura**:
+Exemplo com curl:
 
-* **Separação de responsabilidades**:
+```bash
+curl -o arquivos-unificados.pdf http://localhost:3000/download
+```
 
-  * Um ponto de entrada principal.
-  * Um módulo para **HTTP/rotas**.
-  * Um módulo para **extração** (scraping/parsing do HTML).
-  * Um módulo para **download** dos arquivos.
-  * Um módulo para **unificação** (geração do artefato final).
-  * Opcional: módulo de **config/log**.
+## Build e execucao em producao
 
-* **Facilidade de manutenção**:
+Para compilar o TypeScript:
 
-  * Evitar um único arquivo enorme com tudo misturado.
-  * Nomear funções de forma clara.
+```bash
+npm run build
+```
 
----
+Para executar a versao compilada:
 
-## Tratamento de erros (mínimo esperado)
+```bash
+npm start
+```
 
-* Timeout ao acessar a página alvo.
-* Links quebrados durante o download, sem interromper todo o processo.
-* Falha na criação do arquivo unificado, retornando erro HTTP adequado.
-* Logs mínimos para facilitar entendimento de falhas.
+No PowerShell, se necessario:
 
----
+```powershell
+npm.cmd run build
+npm.cmd start
+```
 
-## Critérios de avaliação
+## Configuracao
 
-* **Funcionalidade**
+As configuracoes principais ficam em `src/config.ts`:
 
-  * Consegue **extrair** as informações da página alvo.
-  * Consegue **baixar** os arquivos.
-  * Consegue **unificar** em um único artefato.
-  * Consegue **expor um endpoint** que retorna o arquivo final.
+```ts
+export const config = {
+  targetUrl: "http://omnissolucoes.com/teste3/",
+  downloadsDir: "downloads",
+  outputDir: "output",
+  mergedFileName: "arquivos-unificados.pdf",
+  port: 3000,
+};
+```
 
-* **Arquitetura / Organização**
+- `targetUrl`: pagina usada para extrair os links.
+- `downloadsDir`: pasta onde os arquivos baixados sao salvos.
+- `outputDir`: pasta onde o PDF final e gerado.
+- `mergedFileName`: nome do PDF unificado.
+- `port`: porta HTTP do servidor.
 
-  * Código separado em módulos coerentes (extração, download, unificação, HTTP).
-  * Evita concentrar toda a lógica em um único arquivo.
-  * Facilita possíveis alterações futuras.
+## Estrutura do projeto
 
-* **Qualidade do Código**
+```text
+src/
+  config.ts              Configuracoes da aplicacao
+  server.ts              Entrada da aplicacao Express
+  routes.ts              Rotas HTTP
+  services/
+    crawler.ts           Orquestra extracao, download e unificacao
+    extractor.ts         Faz o scraping da pagina alvo
+    dowloader.ts         Baixa os arquivos encontrados
+    merger.ts            Unifica os PDFs baixados
+```
 
-  * Nomes de funções, variáveis e arquivos claros.
-  * Fluxo de execução compreensível.
-  * Tratamento básico de casos de erro.
+## Scripts
 
-* **Tratamento de Erros**
+- `npm run dev`: inicia o servidor em modo desenvolvimento com reload.
+- `npm run build`: compila o projeto TypeScript para a pasta `dist`.
+- `npm start`: executa o projeto compilado.
 
-  * Mensagens úteis.
-  * Resiliência mínima a problemas como timeout e links quebrados.
-  * O servidor não “morre” por exceções simples.
+## Observacoes
 
-* **Documentação**
-
-  * README objetivo com:
-
-    * Como instalar dependências.
-    * Como rodar o projeto.
-    * Como usar a solução.
-    * **Breve explicação das decisões de arquitetura**.
-
----
-
-## Entrega
-
-* Publique o código em um **repositório público** no GitHub.
-* Inclua no README:
-
-  * Comandos para rodar o projeto.
-  * Endpoint(s) disponíveis.
-* Envie o link conforme orientado no processo seletivo.
+- A pasta `downloads` e limpa a cada nova execucao do fluxo.
+- A pasta `output` tambem e limpa antes de gerar um novo PDF.
+- Se nenhum arquivo for baixado, o endpoint `/download` retorna erro HTTP 500.
+- Links quebrados durante o download sao registrados no console sem interromper automaticamente todos os outros downloads.
