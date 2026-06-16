@@ -3,10 +3,10 @@ import fs from "fs-extra";
 import path from "path"
 import { FileInfo } from "./extractor";
 
-export async function dowloadFiles(files: FileInfo[], downloadDir: string) {
+export async function downloadFiles(files: FileInfo[], downloadDir: string) {
     await fs.ensureDir(downloadDir);
 
-    const dowloadedPaths: string[] = [];
+    const downloadedPaths: string[] = [];
 
     for (const file of files) {
         try{   
@@ -16,12 +16,12 @@ export async function dowloadFiles(files: FileInfo[], downloadDir: string) {
             const response = await axios.get(file.url, { responseType: "arraybuffer", timeout: 15000 });
 
             await fs.writeFile(filePath, response.data);
-            dowloadedPaths.push(filePath);
+            downloadedPaths.push(filePath);
             
             console.log(`Baixado: ${fileName}`);
         } catch (error) {
             console.error(`Erro ao baixar ${file.url}:`, error);
         }
     }
-    return dowloadedPaths;
+    return downloadedPaths;
 }

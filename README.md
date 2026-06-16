@@ -129,7 +129,7 @@ src/
   services/
     crawler.ts           Orquestra extracao, download e unificacao
     extractor.ts         Faz o scraping da pagina alvo
-    dowloader.ts         Baixa os arquivos encontrados
+    downloader.ts        Baixa os arquivos encontrados
     merger.ts            Unifica os PDFs baixados
 ```
 

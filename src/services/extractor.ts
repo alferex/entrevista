@@ -1,6 +1,5 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import inspector = require("inspector");
 import { URL } from "url";
 
 export type FileInfo = {
@@ -15,20 +14,22 @@ export async function extractFiles(pageUrl: string): Promise<FileInfo[]> {
     const $ = cheerio.load(data);
     const files: FileInfo[] = [];
 
-    $("a").each((_, element) => {
-        const href = $(element).attr("href");
-        const text = $(element).text().trim();
+    $("li").each((_, element) => {
+        const link = $(element).find("a[href]").first();
+        const href = link.attr("href");
         
         if (!href) return;
 
         const fullUrl = new URL(href, pageUrl).toString()
+        const itemText = $(element).clone().children("a").remove().end().text().trim();
+        const textMatch = itemText.match(/^(\d+)\s*-\s*(.+)$/);
 
-        const codeMatch = text.match(/\d+/);
-        const code = codeMatch ? codeMatch[0] : null;
+        const code = link.attr("codigo") || textMatch?.[1] || null;
+        const name = textMatch?.[2]?.trim() || itemText || href;
 
         files.push({
             code,
-            name: text || href,
+            name,
             url: fullUrl,
         });
     });
